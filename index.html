@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>南山父母懇 連絡フォーム</title>
+  <style>
+    :root{--bg:#f7f7fb;--card:#fff;--text:#222;--muted:#666;--accent:#0d6efd;}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:880px;margin:32px auto;padding:16px}
+    .card{background:var(--card);border-radius:16px;box-shadow:0 6px 22px rgba(0,0,0,.06);padding:20px}
+    h1{font-size:1.5rem;margin:0 0 12px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    fieldset{border:1px solid #e9e9ef;border-radius:12px;margin:18px 0;padding:16px}
+    legend{padding:0 8px;color:#333}
+    label{display:block;margin:10px 0;font-size:1rem}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media (max-width:700px){.row{grid-template-columns:1fr}}
+    input[type="text"], input[type="email"], textarea{
+      width:100%;padding:12px 14px;border:1px solid #dadce0;border-radius:10px;font-size:1rem;background:#fff
+    }
+    textarea{min-height:120px;resize:vertical}
+    .muted{color:var(--muted);font-size:.92rem}
+    .actions{margin-top:18px;display:flex;gap:10px;align-items:center}
+    button{
+      appearance:none;border:0;background:var(--accent);color:#fff;padding:12px 18px;border-radius:12px;
+      font-weight:600;cursor:pointer;transition:filter .2s ease;box-shadow:0 4px 14px rgba(13,110,253,.25)
+    }
+    button:disabled{filter:grayscale(1);opacity:.7;cursor:not-allowed}
+    .pill{font-size:.85rem;background:#eef4ff;color:#2b5ad5;border-radius:999px;padding:4px 10px;display:inline-block}
+    .success,.error{padding:12px 14px;border-radius:10px;margin-top:12px}
+    .success{background:#e9f9ee;color:#155d2b}
+    .error{background:#ffefef;color:#9f1d20}
+    .req{color:#d00;font-weight:700;margin-left:.25rem}
+    .inline{display:flex;flex-wrap:wrap;gap:12px}
+    .inline label{display:flex;align-items:center;gap:8px;margin:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>役員への問合せ・欠席連絡フォーム</h1>
+      <p class="lead">受付後、担当よりご連絡させていただきます。1日経っても返信がない場合は、恐れ入りますが再度お問い合わせください。</p>
+
+      <form id="contact-form">
+        <fieldset>
+          <legend>学年<span class="req">*</span></legend>
+          <div class="inline">
+            <label><input type="radio" name="grade" value="J1" required>J1</label>
+            <label><input type="radio" name="grade" value="J2">J2</label>
+            <label><input type="radio" name="grade" value="J3">J3</label>
+            <label><input type="radio" name="grade" value="S1">S1</label>
+            <label><input type="radio" name="grade" value="S2">S2</label>
+            <label><input type="radio" name="grade" value="S3">S3</label>
+            <label><input type="radio" name="grade" value="役員">役員</label>
+            <label>その他: <input type="text" name="grade_other" placeholder="例：OB"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>クラス<span class="req">*</span></legend>
+          <div class="inline">
+            <label><input type="radio" name="klass" value="A" required>A</label>
+            <label><input type="radio" name="klass" value="B">B</label>
+            <label><input type="radio" name="klass" value="C">C</label>
+            <label><input type="radio" name="klass" value="D">D</label>
+            <label><input type="radio" name="klass" value="E">E</label>
+            <label>その他: <input type="text" name="klass_other" placeholder="例：OB"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>問合せ内容</legend>
+          <div class="inline">
+            <label><input type="checkbox" name="topics" value="参加のキャンセル">参加のキャンセル</label>
+            <label><input type="checkbox" name="topics" value="問合せ">問合せ</label>
+            <label>その他: <input type="text" name="topic_other" placeholder="自由入力"></label>
+          </div>
+        </fieldset>
+
+        <div class="row">
+          <label>ご子息のお名前 <span class="req">*</span>
+            <input type="text" name="student" required placeholder="山田 太郎" />
+          </label>
+          <label>お名前 <span class="req">*</span>
+            <input type="text" name="sender" required placeholder="保護者氏名" />
+          </label>
+        </div>
+
+        <label>ご返信用連絡先（メール、携帯番号SMS） <span class="req">*</span>
+          <input type="text" name="reply_to" required placeholder="example@mail.com / 090-xxxx-xxxx" />
+        </label>
+
+        <label>ご質問内容 <span class="req">*</span>
+          <textarea name="message" required placeholder="できるだけ具体的にご入力ください"></textarea>
+        </label>
+
+        <div class="muted">送信後、数秒で完了メッセージが表示されます。</div>
+        <div class="actions">
+          <button id="submitBtn" type="submit">送信する</button>
+          <span id="status" class="muted"></span>
+        </div>
+        <div id="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 🔧 WebアプリURLを設定してください（Google Apps Script の「デプロイ」→「ウェブアプリ」URL）
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwXzfujL_L7HtQN3aZRWS4uPJMCQH77z1GakE8fqomfStHICe9rB41p2PXqet6cUQBg/exec";
+
+    const form = document.getElementById('contact-form');
+    const statusEl = document.getElementById('status');
+    const alertEl = document.getElementById('alert');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function getFormData(fd){
+      const data = {};
+      fd.forEach((v,k)=>{
+        if(k === 'topics'){
+          if(!data[k]) data[k] = [];
+          data[k].push(v);
+        }else{
+          data[k] = v;
+        }
+      });
+      return data;
+    }
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      alertEl.innerHTML = "";
+      statusEl.textContent = "送信中…";
+      submitBtn.disabled = true;
+      try{
+        const fd = new FormData(form);
+        const payload = getFormData(fd);
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors", // GAS は CORS ヘッダを返さないため
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        // no-cors の場合は常に成功を表示（GAS側でメール送信）
+        alertEl.innerHTML = '<div class="success">送信しました。担当より折り返し連絡いたします。</div>';
+        form.reset();
+      }catch(err){
+        console.error(err);
+        alertEl.innerHTML = '<div class="error">送信に失敗しました。時間をおいて再度お試しください。</div>';
+      }finally{
+        statusEl.textContent = "";
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
